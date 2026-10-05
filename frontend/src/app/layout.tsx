@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import ModelSelector from "@/components/ModelSelector";
 import NavLinks from "@/components/NavLinks";
+import PdfInspectorToggle from "@/components/PdfInspectorToggle";
 import "katex/dist/katex.min.css";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
@@ -45,6 +46,7 @@ export default function RootLayout({
             </Link>
             <NavLinks />
             <ModelSelector />
+            <PdfInspectorToggle />
           </nav>
         </header>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-10">
