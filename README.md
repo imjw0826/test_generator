@@ -8,7 +8,7 @@
 
 - **백엔드:** Python, FastAPI, SQLAlchemy, SQLite
 - **프론트엔드:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4
-- **PDF 분석:** PyMuPDF
+- **PDF 분석:** PyMuPDF, [pdf-inspector](https://github.com/firecrawl/pdf-inspector) (단원 제목·스캔 페이지 판별, 끌 수 있음)
 - **AI:** Anthropic Claude (문제 추출·목차 정리·번역·풀이), DeepSeek (선택)
 - **수식·시험지:** KaTeX, LaTeX (tectonic 권장)
 - **배포:** Vercel(프론트엔드), 별도 컨테이너 호스트(백엔드)
