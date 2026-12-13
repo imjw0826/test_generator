@@ -12,6 +12,12 @@ class Settings(BaseSettings):
     figure_url_prefix: str = "/api/assets/figures"
     max_upload_size_mb: int = 50
     cors_origins: str = "http://localhost:3000"
+    # Shared secret for the API (see app/core/auth.py). Empty = local-only.
+    api_token: str = ""
+    # Client addresses allowed without a token when api_token is empty.
+    local_client_hosts: str = "127.0.0.1,::1"
+    # DELETE /api/reset wipes everything; it is off unless explicitly enabled.
+    allow_reset: bool = False
     anthropic_api_key: str = ""
     deepseek_api_key: str = ""
     deepseek_anthropic_base_url: str = "https://api.deepseek.com/anthropic"
@@ -33,6 +39,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @property
+    def local_client_host_list(self) -> list[str]:
+        return [host.strip() for host in self.local_client_hosts.split(",") if host.strip()]
 
     @property
     def upload_path(self) -> Path:

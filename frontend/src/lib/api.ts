@@ -8,8 +8,39 @@ export function getSelectedLlmProvider(): LlmProvider {
   return provider === "deepseek" ? "deepseek" : "claude";
 }
 
+export const API_TOKEN_STORAGE_KEY = "study-qgen-api-token";
+
+function getApiToken(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return localStorage.getItem(API_TOKEN_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
 function llmHeaders(): Record<string, string> {
-  return { "X-LLM-Provider": getSelectedLlmProvider() };
+  const headers: Record<string, string> = { "X-LLM-Provider": getSelectedLlmProvider() };
+  const token = getApiToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+/**
+ * The backend requires `Authorization: Bearer <API_TOKEN>` when deployed.
+ * On a 401, ask for the token once, keep it in this browser and retry.
+ */
+async function authedFetch(url: string, init: () => RequestInit): Promise<Response> {
+  const res = await fetch(url, init());
+  if (res.status !== 401 || typeof window === "undefined") return res;
+  const token = window.prompt("API 토큰을 입력하세요 (백엔드 API_TOKEN 값)");
+  if (!token) return res;
+  try {
+    localStorage.setItem(API_TOKEN_STORAGE_KEY, token.trim());
+  } catch {
+    return res;
+  }
+  return fetch(url, init());
 }
 
 export function resolveApiAssetUrl(url: string): string {
@@ -25,10 +56,10 @@ export async function apiFetch<T>(
   path: string,
   options?: RequestInit
 ): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...llmHeaders(), ...options?.headers },
+  const res = await authedFetch(`${API_BASE}${path}`, () => ({
     ...options,
-  });
+    headers: { "Content-Type": "application/json", ...llmHeaders(), ...options?.headers },
+  }));
   if (!res.ok) {
     const body = await res.text();
     throw new Error(`API error ${res.status}: ${body}`);
@@ -40,11 +71,11 @@ export async function apiUpload<T>(
   path: string,
   formData: FormData
 ): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await authedFetch(`${API_BASE}${path}`, () => ({
     method: "POST",
     headers: { ...llmHeaders() },
     body: formData,
-  });
+  }));
   if (!res.ok) {
     const body = await res.text();
     throw new Error(`API error ${res.status}: ${body}`);
@@ -56,10 +87,10 @@ export async function apiDownload(
   path: string,
   options?: RequestInit
 ): Promise<{ blob: Blob; filename: string }> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json", ...llmHeaders(), ...options?.headers },
+  const res = await authedFetch(`${API_BASE}${path}`, () => ({
     ...options,
-  });
+    headers: { "Content-Type": "application/json", ...llmHeaders(), ...options?.headers },
+  }));
   if (!res.ok) {
     const body = await res.text();
     throw new Error(`API error ${res.status}: ${body}`);

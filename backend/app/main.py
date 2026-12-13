@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
+from app.core.auth import check_request
 from app.core.llm_runtime import reset_request_llm_provider, set_request_llm_provider
 from app.db.base import Base
 from app.db.database import engine, ensure_runtime_schema
@@ -19,6 +20,17 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
+
+
+# Registered before CORS so CORSMiddleware wraps it and error responses still
+# carry CORS headers for the browser.
+@app.middleware("http")
+async def api_token_middleware(request, call_next):
+    denied = check_request(request)
+    if denied is not None:
+        return denied
+    return await call_next(request)
+
 
 app.add_middleware(
     CORSMiddleware,
