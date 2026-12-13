@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.db.database import get_db
 from app.models.document import DocumentRole, DocumentStatus
 from app.schemas.document import DocumentResponse, DocumentListResponse, DocumentUpdateRequest
@@ -64,5 +65,7 @@ def delete_document_endpoint(document_id: int, db: Session = Depends(get_db)):
 
 @router.delete("/reset")
 def reset_all_endpoint(db: Session = Depends(get_db)):
+    if not settings.allow_reset:
+        raise HTTPException(403, "Reset is disabled. Set ALLOW_RESET=true to enable it.")
     counts = reset_all_data(db)
     return {"reset": True, "deleted": counts}
